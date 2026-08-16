@@ -1,0 +1,201 @@
+-- =========================================
+-- SADAN COMPANY DATABASE
+-- Employee & Company Data Analysis
+-- =========================================
+
+-- 1. Create Database
+CREATE DATABASE sadan_company;
+USE sadan_company;
+
+
+-- =========================================
+-- 2. Create Company Table
+-- =========================================
+
+CREATE TABLE company (
+    company_id INT PRIMARY KEY,
+    company_name VARCHAR(100),
+    founded_year YEAR,
+    headquarters VARCHAR(100),
+    capital DECIMAL(12,2),
+    classification VARCHAR(50)
+);
+
+
+-- =========================================
+-- 3. Insert Company Data
+-- =========================================
+
+INSERT INTO company
+(company_id, company_name, founded_year, headquarters, capital, classification)
+VALUES
+(1, 'Sadan General Contracting', 2020, 'Jeddah', 120000.00, 'Second');
+
+
+-- =========================================
+-- 4. Create Employees Table
+-- =========================================
+
+CREATE TABLE employees (
+    Employee_Id INT PRIMARY KEY,
+    Employee_Name VARCHAR(100),
+    Job_Title VARCHAR(100),
+    Department VARCHAR(100),
+    Hire_Date DATE,
+    Salary DECIMAL(10,2),
+    Phone VARCHAR(20),
+    Email VARCHAR(150),
+    company_id INT,
+
+    CONSTRAINT fk_employee_company
+        FOREIGN KEY (company_id)
+        REFERENCES company(company_id)
+);
+
+
+-- =========================================
+-- 5. Insert Employee Data
+-- =========================================
+
+INSERT INTO employees
+(Employee_Id, Employee_Name, Job_Title, Department, Hire_Date, Salary, Phone, Email, company_id)
+VALUES
+(1, 'Sarah Mohammed', 'General Manager', 'Management',
+ '2020-01-15', 18000.00, '0501234567', 'smohammed@sadan.com', 1),
+
+(2, 'Nourah Saad', 'Financial Policies & Procurement Specialist', 'Finance & Procurement',
+ '2023-03-20', 13000.00, '0502345778', 'nourah_saad@sadan.com', 1),
+
+(3, 'Ghadah Fahad', 'Project Manager', 'Projects',
+ '2021-08-28', 11000.00, '0553948761', 'ghadahf1996@sadan.com', 1),
+
+(4, 'Ahmed Ali', 'Financial Analyst', 'Finance',
+ '2023-05-10', 9500.00, '0541830564', 'ahmedali@sadan.com', 1),
+
+(5, 'Ghala Almanaa', 'Payments Officer', 'Finance',
+ '2024-11-24', 8700.00, '0558749184', 'almanaa315@sadan.com', 1),
+
+(6, 'Rand Alghamdy', 'General Accountant', 'Accounting',
+ '2023-01-12', 8900.00, '0551039548', 'alahmad@sadan.com', 1),
+
+(7, 'Abeer Mohsen', 'General Accountant', 'Accounting',
+ '2021-08-13', 9000.00, '0531942054', 'abeermohsen@sadan.com', 1),
+
+(8, 'Deena Khaled', 'General Accountant', 'Accounting',
+ '2024-12-19', 7800.00, '0551936583', 'deena.khaled@sadan.com', 1),
+
+(9, 'Abdullmalek Alshehry', 'Internal Auditor & Accountant', 'Internal Audit & Accounting',
+ '2022-01-31', 10600.00, '0553215927', 'alshehry95@sadan.com', 1),
+
+(10, 'Layla Saleh', 'Warehouse Keeper & Financial Statements Officer', 'Warehouse & Finance',
+ '2023-07-19', 7500.00, '0552056749', 'LaylaSaleh@sadan.com', 1);
+
+
+-- =========================================
+-- 6. Basic Data Verification
+-- =========================================
+
+SELECT *
+FROM company;
+
+SELECT *
+FROM employees;
+
+
+-- =========================================
+-- 7. Employee & Company Relationship
+-- =========================================
+
+SELECT
+    e.Employee_Name,
+    e.Job_Title,
+    c.company_name
+FROM employees e
+JOIN company c
+    ON e.company_id = c.company_id;
+
+
+-- =========================================
+-- 8. Average Salary by Department
+-- =========================================
+
+SELECT
+    Department,
+    AVG(Salary) AS Average_Salary
+FROM employees
+GROUP BY Department;
+
+
+-- =========================================
+-- 9. Employee Count & Average Salary by Department
+-- =========================================
+
+SELECT
+    Department,
+    COUNT(*) AS Employee_Count,
+    AVG(Salary) AS Average_Salary
+FROM employees
+GROUP BY Department
+ORDER BY Average_Salary DESC;
+
+
+-- =========================================
+-- 10. Employees Earning Above Company Average
+-- =========================================
+
+SELECT
+    Employee_Name,
+    Job_Title,
+    Department,
+    Salary
+FROM employees
+WHERE Salary > (
+    SELECT AVG(Salary)
+    FROM employees
+)
+ORDER BY Salary DESC;
+
+
+-- =========================================
+-- 11. Highest Salary by Department
+-- =========================================
+
+SELECT
+    Department,
+    MAX(Salary) AS Highest_Salary
+FROM employees
+GROUP BY Department
+ORDER BY Highest_Salary DESC;
+
+
+-- =========================================
+-- 12. Employee with Highest Salary in Each Department
+-- =========================================
+
+SELECT
+    e.Department,
+    e.Employee_Name,
+    e.Salary
+FROM employees e
+WHERE e.Salary = (
+    SELECT MAX(e2.Salary)
+    FROM employees e2
+    WHERE e2.Department = e.Department
+)
+ORDER BY e.Salary DESC;
+
+
+-- =========================================
+-- 13. Final Employee & Company Report
+-- =========================================
+
+SELECT
+    e.Employee_Name,
+    e.Job_Title,
+    e.Department,
+    e.Salary,
+    c.company_name
+FROM employees e
+JOIN company c
+    ON e.company_id = c.company_id
+ORDER BY e.Salary DESC;
